@@ -16,26 +16,31 @@ interface MoodLog {
   note: string | null
 }
 
-const LABEL_FOR_SCORE: Record<number, string> = {
-  1: 'Stuck', 2: 'Stuck', 3: 'Low', 4: 'Low',
-  5: 'Okay', 6: 'Okay', 7: 'Scattered', 8: 'Flowing',
-  9: 'Hypo', 10: 'Hypo',
+const SCALE: Record<number, { label: string; phase: string; color: string; emoji: string }> = {
+  1:  { label: 'Extreme Depression',   phase: 'Depression (Crisis)',      color: '#4c1d95', emoji: '🌑' },
+  2:  { label: 'Severe Depression',    phase: 'Depression',               color: '#6366f1', emoji: '🌒' },
+  3:  { label: 'Mild–Mod. Depression', phase: 'Depression (Threshold)',   color: '#8b5cf6', emoji: '🌓' },
+  4:  { label: 'Low / Sluggish',       phase: 'Subsyndromal',             color: '#a78bfa', emoji: '🌔' },
+  5:  { label: 'Neutral / Flat',       phase: 'Baseline',                 color: '#94a3b8', emoji: '🌕' },
+  6:  { label: 'Balanced & Engaged',   phase: 'Baseline',                 color: '#FACD40', emoji: '☀️'  },
+  7:  { label: 'Activated / Upbeat',   phase: 'Subsyndromal',             color: '#84cc16', emoji: '⚡' },
+  8:  { label: 'Mild Hypomania',       phase: 'Hypomania (Threshold)',    color: '#f59e0b', emoji: '🔆' },
+  9:  { label: 'Markedly Elevated',    phase: 'Hypomania',                color: '#f97316', emoji: '🔥' },
+  10: { label: 'Full Hypomania',       phase: 'Hypomania (Peak)',         color: '#ef4444', emoji: '💥' },
 }
 
 function scoreColor(score: number): string {
-  if (score <= 2) return '#6366f1'
-  if (score <= 4) return '#8b5cf6'
-  if (score <= 6) return '#FACD40'
-  if (score <= 8) return '#f59e0b'
-  return '#ef4444'
+  return SCALE[score]?.color ?? '#FACD40'
 }
 
 function CustomTooltip({ active, payload }: { active?: boolean; payload?: { payload: MoodLog & { displayDate: string } }[] }) {
   if (!active || !payload?.length) return null
   const d = payload[0].payload
+  const info = SCALE[d.score]
   return (
     <div className="bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm shadow-xl max-w-xs">
-      <p className="text-white font-medium">{d.score}/10 · {LABEL_FOR_SCORE[d.score]}</p>
+      <p className="text-white font-medium">{d.score}/10 · {info?.label}</p>
+      {info?.phase && <p className="text-zinc-500 text-xs">{info.phase}</p>}
       <p className="text-zinc-400 text-xs mt-0.5">{d.displayDate}</p>
       {d.note && <p className="text-zinc-300 text-xs mt-2 border-t border-zinc-700 pt-2">{d.note}</p>}
     </div>
@@ -90,7 +95,8 @@ export default function MoodPage() {
             <p className="text-3xl font-bold" style={{ color: scoreColor(latest.score) }}>
               {latest.score}/10
             </p>
-            <p className="text-white/60 text-sm mt-0.5">{LABEL_FOR_SCORE[latest.score]}</p>
+            <p className="text-white/60 text-sm mt-0.5">{SCALE[latest.score]?.label}</p>
+            <p className="text-white/30 text-xs mt-0.5">{SCALE[latest.score]?.phase}</p>
           </div>
           {avg && (
             <div className="bg-white/5 border border-white/10 rounded-xl p-5">
@@ -102,8 +108,11 @@ export default function MoodPage() {
           <div className="bg-white/5 border border-white/10 rounded-xl p-5">
             <p className="text-xs text-white/40 uppercase tracking-wider mb-2">The scale</p>
             <div className="space-y-0.5 text-xs text-white/50">
-              {[['🌑 1–2', 'Stuck'], ['🌘 3–4', 'Low'], ['🌗 5–6', 'Okay'], ['🌀 7', 'Scattered'], ['🌔 8', 'Flowing'], ['🌕 9–10', 'Hypo']].map(([e, l]) => (
-                <div key={l} className="flex justify-between"><span>{e}</span><span>{l}</span></div>
+              {([10, 9, 8, 7, 6, 5, 4, 3, 2, 1] as number[]).map(s => (
+                <div key={s} className="flex items-center justify-between gap-2">
+                  <span className="shrink-0">{SCALE[s].emoji} {s}</span>
+                  <span className="text-right truncate">{SCALE[s].label}</span>
+                </div>
               ))}
             </div>
           </div>
@@ -131,11 +140,11 @@ export default function MoodPage() {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis dataKey="dateShort" tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }}
                 axisLine={false} tickLine={false} />
-              <YAxis domain={[1, 10]} ticks={[1, 3, 5, 7, 9]}
+              <YAxis domain={[1, 10]} ticks={[1, 3, 5, 6, 8, 10]}
                 tick={{ fill: 'rgba(255,255,255,0.3)', fontSize: 11 }}
                 axisLine={false} tickLine={false} />
               <Tooltip content={<CustomTooltip />} />
-              <ReferenceLine y={5} stroke="rgba(255,255,255,0.1)" strokeDasharray="4 4" />
+              <ReferenceLine y={5.5} stroke="rgba(255,255,255,0.1)" strokeDasharray="4 4" />
               <Area
                 type="monotone"
                 dataKey="score"

@@ -15,23 +15,23 @@ interface MoodLog {
   is_public: boolean
 }
 
-const LABELS: Record<number, { label: string; color: string; emoji: string }> = {
-  1:  { label: 'Stuck',     color: '#6366f1', emoji: '🌑' },
-  2:  { label: 'Stuck',     color: '#6366f1', emoji: '🌑' },
-  3:  { label: 'Low',       color: '#8b5cf6', emoji: '🌘' },
-  4:  { label: 'Low',       color: '#8b5cf6', emoji: '🌘' },
-  5:  { label: 'Okay',      color: '#FACD40', emoji: '🌗' },
-  6:  { label: 'Okay',      color: '#FACD40', emoji: '🌗' },
-  7:  { label: 'Scattered', color: '#84cc16', emoji: '🌀' },
-  8:  { label: 'Flowing',   color: '#f59e0b', emoji: '🌔' },
-  9:  { label: 'Hypo',      color: '#f97316', emoji: '🌕' },
-  10: { label: 'Hypo',      color: '#ef4444', emoji: '🌕' },
+const LABELS: Record<number, { label: string; phase: string; color: string; emoji: string }> = {
+  1:  { label: 'Extreme Depression',   phase: 'Depression (Crisis)',      color: '#4c1d95', emoji: '🌑' },
+  2:  { label: 'Severe Depression',    phase: 'Depression',               color: '#6366f1', emoji: '🌒' },
+  3:  { label: 'Mild–Mod. Depression', phase: 'Depression (Threshold)',   color: '#8b5cf6', emoji: '🌓' },
+  4:  { label: 'Low / Sluggish',       phase: 'Subsyndromal',             color: '#a78bfa', emoji: '🌔' },
+  5:  { label: 'Neutral / Flat',       phase: 'Baseline',                 color: '#94a3b8', emoji: '🌕' },
+  6:  { label: 'Balanced & Engaged',   phase: 'Baseline',                 color: '#FACD40', emoji: '☀️' },
+  7:  { label: 'Activated / Upbeat',   phase: 'Subsyndromal',             color: '#84cc16', emoji: '⚡' },
+  8:  { label: 'Mild Hypomania',       phase: 'Hypomania (Threshold)',    color: '#f59e0b', emoji: '🔆' },
+  9:  { label: 'Markedly Elevated',    phase: 'Hypomania',                color: '#f97316', emoji: '🔥' },
+  10: { label: 'Full Hypomania',       phase: 'Hypomania (Peak)',         color: '#ef4444', emoji: '💥' },
 }
 
 export default function MoodPage() {
   const [logs, setLogs] = useState<MoodLog[]>([])
   const [loading, setLoading] = useState(true)
-  const [score, setScore] = useState(5)
+  const [score, setScore] = useState(6)
   const [note, setNote] = useState('')
   const [isPublic, setIsPublic] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -90,7 +90,8 @@ export default function MoodPage() {
           </div>
           <div className="text-right">
             <p className="text-3xl font-bold" style={{ color: info.color }}>{score}</p>
-            <p className="text-zinc-400 text-sm">{info.label}</p>
+            <p className="text-zinc-300 text-sm font-medium">{info.label}</p>
+            <p className="text-zinc-500 text-xs">{info.phase}</p>
           </div>
         </div>
 
@@ -102,10 +103,10 @@ export default function MoodPage() {
           style={{ accentColor: info.color }}
         />
         <div className="flex justify-between text-xs text-zinc-600 mb-5">
-          <span>🌑 Stuck</span>
-          <span>🌗 Okay</span>
-          <span>🌀 Scattered</span>
-          <span>🌕 Hypo</span>
+          <span>🌑 1 Crisis</span>
+          <span>🌕 5–6 Baseline</span>
+          <span>⚡ 7 Upbeat</span>
+          <span>💥 10 Hypo</span>
         </div>
 
         {/* Date — defaults to today, can backfill past dates */}
@@ -165,6 +166,7 @@ export default function MoodPage() {
                     <span className="font-medium" style={{ color: li.color }}>{log.score}/10 · {li.label}</span>
                     {!log.is_public && <span className="text-xs text-zinc-600 border border-zinc-700 px-1.5 py-0.5 rounded">Private</span>}
                   </div>
+                  <p className="text-zinc-600 text-xs">{li.phase}</p>
                   {log.note && <p className="text-zinc-400 text-sm mt-0.5">{log.note}</p>}
                   <p className="text-zinc-600 text-xs mt-1">{format(new Date(log.logged_at), 'MMM d, yyyy · h:mm a')}</p>
                 </div>
